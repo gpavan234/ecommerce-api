@@ -1,13 +1,21 @@
 import express from "express";
-
-import { createProduct, updateProduct, deleteProduct, getProductById, getProducts } from "../controllers/productController.js";
+import {
+  createProduct,
+  getProducts,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+} from "../controllers/productController.js";
+import { requireAuth, requireRole } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", createProduct);
 router.get("/", getProducts);
 router.get("/:id", getProductById);
-router.put("/:id", updateProduct);
-router.delete("/:id", deleteProduct);
+
+// Only authenticated admins can write
+router.post("/", requireAuth, requireRole("admin"), createProduct);
+router.put("/:id", requireAuth, requireRole("admin"), updateProduct);
+router.delete("/:id", requireAuth, requireRole("admin"), deleteProduct);
 
 export default router;
